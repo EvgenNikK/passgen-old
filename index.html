@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор паролей</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#198754">
+    <!-- Подключение стандартного Bootstrap 5 -->
+    <link href="bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+
+<div class="container py-4" style="max-width: 420px;">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+            <h1 class="h4 text-center mb-4">Генератор паролей</h1>
+
+            <!-- Поле ссылки с кнопкой Вставить -->
+            <div class="mb-3">
+                <label for="urlInput" class="form-label text-secondary small">Ссылка, домен, емайл или приложение</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="urlInput" placeholder="ссылка, домен, емайл" oninput="updatePreview()">
+                    <button class="btn btn-outline-secondary" type="button" onclick="pasteUrl()">Вставить</button>
+                </div>
+                <div class="form-text text-success" id="domainPreview" style="min-height: 20px;"></div>
+            </div>
+
+            <!-- Поле соли с кнопкой показа символов -->
+            <div class="mb-4">
+                <label for="saltInput" class="form-label text-secondary small">Секретное слово (соль)</label>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="saltInput" placeholder="Введите соль">
+                    <button class="btn btn-outline-secondary" type="button" onclick="toggleSalt()" id="toggleSaltBtn">Показать</button>
+                </div>
+            </div>
+
+            <!-- Главная кнопка -->
+            <div class="d-grid mb-4">
+                <button class="btn btn-success btn-lg fw-semibold" type="button" onclick="generate()">Сгенерировать</button>
+            </div>
+
+            <!-- Блок результата -->
+            <div class="p-3 bg-body-secondary rounded-3 text-center">
+                <div class="font-monospace fs-5 text-break mb-2 text-success-emphasis" id="passwordOutput">Здесь появится пароль</div>
+                <div class="d-grid">
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="copyPassword()" id="copyBtn">Скопировать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Дополнительные функции для новых кнопок UI -->
+<script>
+    async function pasteUrl() {
+        try {
+            const text = await navigator.clipboard.readText();
+            document.getElementById('urlInput').value = text;
+            updatePreview();
+        } catch (err) {
+            alert('Браузер заблокировал авто-вставку. Вставьте ссылку вручную.');
+        }
+    }
+
+    function toggleSalt() {
+        const input = document.getElementById('saltInput');
+        const btn = document.getElementById('toggleSaltBtn');
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = 'Скрыть';
+        } else {
+            input.type = 'password';
+            btn.textContent = 'Показать';
+        }
+    }
+</script>
+
+<!-- Ваш основной скрипт генерации -->
+<script src="app.js?v=1"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
+    }
+</script>
+</body>
+</html>
